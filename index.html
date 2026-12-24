@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RewriteSLAM — Rewriting Visual Memory for a Changing World</title>
+    <meta
+      name="description"
+      content="Watch RewriteSLAM update its map across repeat visits to a real office and six simulated rooms."
+    />
+    <link rel="canonical" href="https://tsinghua-mars-lab.github.io/RewriteSLAM/">
+    <link rel="preload" href="assets/video/stream.webp" as="image" type="image/webp">
+    <link rel="icon" href="data:,">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="RewriteSLAM: Rewriting Visual Memory for a Changing World">
+    <meta property="og:description" content="Watch RewriteSLAM update its map across repeat visits to a real office and six simulated rooms.">
+    <meta property="og:url" content="https://tsinghua-mars-lab.github.io/RewriteSLAM/">
+    <meta property="og:image" content="https://tsinghua-mars-lab.github.io/RewriteSLAM/assets/video/stream.webp">
+    <meta property="og:image:width" content="1920">
+    <meta property="og:image:height" content="792">
+    <meta property="og:image:alt" content="RewriteSLAM tracking the camera and reconstructing an office from RGB observations.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="citation_title" content="RewriteSLAM: Rewriting Visual Memory for a Changing World">
+    <meta name="citation_author" content="Chang Sun">
+    <meta name="citation_author" content="Yijun Yuan">
+    <meta name="citation_author" content="Zhijian Fang">
+    <meta name="citation_author" content="Weibang Wang">
+    <meta name="citation_author" content="Weicheng Zheng">
+    <meta name="citation_author" content="Junhao Huang">
+    <meta name="citation_author" content="Minghui Qin">
+    <meta name="citation_author" content="Yicheng Yao">
+    <meta name="citation_author" content="Hang Zhao">
+    <meta name="citation_arxiv_id" content="2612.34614">
+    <link rel="stylesheet" href="static/css/bulma.min.css">
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="hssd.css" />
+    <link rel="stylesheet" href="insights.css" />
+    <link rel="stylesheet" href="static/css/index.css" />
+    <script defer src="hssd-data.js"></script>
+    <script defer src="hssd.js"></script>
+    <script defer src="app.js"></script>
+    <script defer src="stream.js"></script>
+    <script defer src="assets/insight/traces.js"></script>
+    <script defer src="results.js"></script>
+    <script defer src="insights.js"></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#demo">Skip to demonstrations</a>
+    <!-- Adapted from the Nerfies project page, https://nerfies.github.io/ (CC BY-SA 4.0). -->
+    <header class="publication-header">
+      <div class="section-menu">
+        <button id="menu" aria-expanded="false" aria-controls="nav">
+          <img src="static/icons/list.svg" alt="" width="15" height="15"> Sections
+        </button>
+        <nav id="nav" aria-label="Page sections">
+          <a href="#demo">Demos</a>
+          <a href="#memory">Visual Memory</a>
+          <a href="#method">Method</a>
+          <a href="#results">Results</a>
+        </nav>
+      </div>
+      <div class="hero">
+        <div class="hero-body">
+          <div class="container is-max-desktop has-text-centered">
+            <h1 class="title is-1 publication-title" id="title">RewriteSLAM: <span>Rewriting Visual Memory</span> <span>for a Changing World</span></h1>
+            <div class="publication-authors is-size-5">
+              <span class="author-block"><a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Sun%2C+Chang" title="Search arXiv for Chang Sun">Chang Sun</a><sup>1</sup>,</span>
+              <span class="author-block"><a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Yuan%2C+Yijun" title="Search arXiv for Yijun Yuan">Yijun Yuan</a><sup>1,†</sup>,</span>
+              <span class="author-block"><a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Fang%2C+Zhijian" title="Search arXiv for Zhijian Fang">Zhijian Fang</a><sup>2</sup>,</span>
+              <span class="author-block"><a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Wang%2C+Weibang" title="Search arXiv for Weibang Wang">Weibang Wang</a><sup>1</sup>,</span>
+              <br class="wide-break">
+              <span class="author-block"><a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Zheng%2C+Weicheng" title="Search arXiv for Weicheng Zheng">Weicheng Zheng</a><sup>1</sup>,</span>
+              <span class="author-block"><a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Huang%2C+Junhao" title="Search arXiv for Junhao Huang">Junhao Huang</a><sup>1</sup>,</span>
+              <span class="author-block"><a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Qin%2C+Minghui" title="Search arXiv for Minghui Qin">Minghui Qin</a><sup>3,4</sup>,</span>
+              <span class="author-block"><a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Yao%2C+Yicheng" title="Search arXiv for Yicheng Yao">Yicheng Yao</a><sup>1</sup>,</span>
+              <span class="author-block"><a href="https://arxiv.org/search/cs?searchtype=author&amp;query=Zhao%2C+Hang" title="Search arXiv for Hang Zhao">Hang Zhao</a><sup>1,†</sup></span>
+            </div>
+            <div class="publication-institutes">
+              <span><sup>1</sup>IIIS, Tsinghua University</span>
+              <span><sup>2</sup>Harbin Institute of Technology</span>
+              <br class="wide-break">
+              <span><sup>3</sup>Shanghai Qi Zhi Institute</span>
+              <span><sup>4</sup>Shanghai Jiao Tong University</span>
+            </div>
+            <p class="advising"><sup>†</sup> Equal advising</p>
+            <div class="publication-links">
+              <a href="https://arxiv.org/abs/2612.34614" target="_blank" rel="noopener" class="button is-rounded is-dark">
+                <span class="icon"><img src="static/icons/arxiv.svg" alt=""></span><span>arXiv</span>
+              </a>
+              <a href="https://github.com/Tsinghua-MARS-Lab/RewriteSLAM/tree/main" target="_blank" rel="noopener" class="button is-rounded is-dark">
+                <span class="icon"><img src="static/icons/github.svg" alt=""></span><span>Code</span>
+              </a>
+              <a href="#numbers" class="button is-rounded is-dark">
+                <span class="icon"><img src="static/icons/chart-simple.svg" alt=""></span><span>Quantitative Results</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section id="demo" class="hero teaser" aria-label="Streaming reconstruction and camera tracking">
+        <div id="player" role="group" aria-label="Office tour and three revisits">
+          <div class="screen">
+            <video
+              id="stream"
+              controls
+              playsinline
+              loop
+              muted
+              preload="none"
+              poster="assets/video/stream.webp"
+              width="1920"
+              height="792"
+              aria-label="Office camera tracking, RGB input and the full map across four visits"
+              src="assets/video/stream.mp4"
+            ></video>
+            <canvas id="side-views" width="1400" height="392" aria-hidden="true"></canvas>
+          </div>
+          <div class="player-controls" hidden>
+            <div id="track">
+              <div id="peek" hidden aria-hidden="true">
+                <div></div>
+                <span></span>
+              </div>
+              <div class="rail" aria-hidden="true"></div>
+              <input
+                type="range"
+                min="0"
+                max="181.933333"
+                value="0"
+                step="0.01"
+                id="seek"
+                aria-label="Video position"
+                aria-valuetext="0:00 of 3:02"
+              />
+            </div>
+            <div class="controls-row">
+              <div class="transport">
+                <button id="toggle" aria-label="Play film" title="Play (Space)">
+                  <svg class="play" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z" /></svg>
+                  <svg class="pause" viewBox="0 0 24 24"><path d="M6 5h3v14H6zM15 5h3v14h-3z" /></svg>
+                </button>
+                <span class="counter"><span id="elapsed">0:00</span> / 3:02</span>
+              </div>
+              <div class="scene-jumps" role="group" aria-label="Film chapters">
+                <button data-start="0" aria-current="true">First pass</button>
+                <button data-start="101.8">Revisit 1</button>
+                <button data-start="144.833333">Revisit 2</button>
+                <button data-start="167.966667">Revisit 3</button>
+              </div>
+              <div class="film-actions">
+                <button id="next-rewrite" title="Play from just before the next memory rewrite">
+                  <svg viewBox="0 0 24 24"><path d="m5 5 11 7-11 7Z M19 5v14" /></svg>Next rewrite
+                </button>
+                <select id="rate" title="Playback speed" aria-label="Playback speed">
+                  <option value=".5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="2">2×</option>
+                </select>
+                <a
+                  class="save-film"
+                  href="assets/video/stream.mp4"
+                  download="RewriteSLAM-Office-Tour.mp4"
+                  aria-label="Download full film"
+                  title="Download full film"
+                >
+                  <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg>
+                </a>
+                <button id="cinema" title="Fullscreen (F)" aria-label="Fullscreen film">
+                  <svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="simulation" class="part soft" aria-labelledby="sim-title">
+  <div class="map-title"><h2 id="sim-title">Simulated revisits</h2><p>Watch the same map evolve over three to five revisits in each of six rooms.</p></div>
+  <div class="sim-scenes" role="group" aria-label="Simulated rooms"></div>
+  <div class="rg-main">
+    <div class="rg-bench">
+      <div class="rg-strip">
+        <h3>Rewrites</h3>
+        <div id="rg-events" class="rg-rewrites" role="group" aria-label="Jump to a rewrite"></div>
+      </div>
+      <div class="rg-strip rg-observations">
+        <h3>Condition RGB<small id="rg-count"></small></h3>
+        <div class="rg-film" id="rg-photos" role="group" aria-label="Input frames used for this rewrite"></div>
+      </div>
+      <div id="sim-player" tabindex="0" aria-label="Reconstruction, RGB input and camera tracking">
+        <div class="rg-screen">
+          <video id="sim-video" muted playsinline preload="metadata" width="1920" height="1080" controls></video>
+          <button class="rg-playBig" id="rg-big" aria-label="Play from the start" hidden><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3.5 21 12 6 20.5Z"/></svg></button>
+        </div>
+        <div class="rg-controls" hidden>
+          <button id="sim-toggle" title="Play or pause (Space)" aria-label="Play">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path class="rg-play" d="M6 3.5 21 12 6 20.5Z"/><path class="rg-pause" d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg>
+          </button>
+          <span id="rg-clock"></span>
+          <div class="rg-scrub">
+            <input id="sim-seek" aria-label="Playback time" type="range" min="0" max="100" value="0" step="any">
+            <div class="rg-ticks" aria-hidden="true"></div>
+          </div>
+          <span id="rg-length"></span>
+          <select id="sim-rate" aria-label="Playback speed" title="Playback speed">
+            <option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+          </select>
+          <button id="sim-fs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+        </div>
+        <p id="rg-err" role="status" hidden>Playback unavailable. Open the video file below.</p>
+      </div>
+      <div class="rg-inspect">
+        <span class="rg-now" id="rg-now"></span>
+        <div class="rg-compare" role="group" aria-label="Inspect the selected rewrite">
+          <span id="rg-focus"></span><button id="rg-prev">Before</button><button id="rg-after">After</button>
+        </div>
+      </div>
+    </div>
+    <aside class="rg-side">
+      <div class="rg-sidehead"><h3>Visits</h3><span id="rg-visit-count"></span></div>
+      <div class="sim-layouts" role="group" aria-label="Jump to the start of a visit"></div>
+      <div class="rg-links"><a id="rg-vid" download>Video ↓</a><a id="rg-rgb" target="_blank" rel="noopener">RGB only ↗</a></div>
+    </aside>
+  </div>
+  <p class="rg-tip">Select a rewrite to pause on the updated map. Select a condition frame to see its RGB input. <b>Before</b> and <b>After</b> step across the selected update.</p>
+  <div class="rg-board">
+    <div class="rg-heading"><h3>RGB and reconstructed maps</h3><div class="rg-figure-links"><a id="rg-all" target="_blank" rel="noopener">All rooms ↗</a><a id="rg-full" target="_blank" rel="noopener">Full size ↗</a></div></div>
+    <div class="rg-pairs"></div>
+  </div>
+  <details class="rg-depth" hidden>
+    <summary>Reading nook · memory depth by rewrite</summary>
+    <div id="rg-depthLinks"></div>
+  </details>
+  <details class="rg-notes">
+    <summary>About the sequences</summary>
+    <p id="rg-stats"></p>
+    <p>The camera follows a separate path on each visit. Edits occur between visits. Tracking and map memory carry over. The model chooses which views to keep and which to use as conditions. Each rewrite number identifies a model update, and the thumbnails show its actual input frames. The player briefly holds the last frame of each visit.</p>
+    <p>Colors come from RGB observations projected onto the predicted geometry. The comparison uses a fixed map viewpoint and shows a nearby RGB frame from each visit. Gray points lack an available color match.</p>
+    <p>Scenes adapted from <a href="https://3dlg-hcvc.github.io/hssd/">Habitat Synthetic Scenes Dataset</a> by Khanna et al., with additional modeled objects. Scene renderings are shared under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p>
+  </details>
+  <div id="rg-preview" hidden aria-hidden="true"><img alt=""><span></span></div>
+</section>
+      <section class="part" id="abstract" aria-labelledby="abstract-title">
+        <div class="container is-max-desktop">
+          <h2 class="title is-3 has-text-centered" id="abstract-title">Abstract</h2>
+          <div class="content">
+            <p>When the world changes, sparse new observations reveal outdated geometry but cover only part of the previously mapped scene. Existing SLAM systems may retain obsolete geometry or discard valid structure when updating the map.</p>
+            <p>We introduce <strong>RewriteSLAM</strong>, a visual SLAM framework that maintains a compact, evolving map by rewriting historical visual memory in place. Rather than accumulating redundant keyframes, it updates stored view features from new observations and relative poses while keeping the image encoder and SLAM backbone frozen. The rewritten memory continuously supports localization and mapping without revisiting historical viewpoints. RewriteSLAM updates both new foreground and exposed background from sparse observations, and outperforms full keyframe accumulation in changed-region reconstruction and revisit relocalization with fewer views and lower memory.</p>
+          </div>
+        </div>
+      </section>
+      <section id="memory" class="part" aria-labelledby="memory-title">
+        <div class="line">
+          <h2 id="memory-title">Inside a rewrite</h2>
+          <div id="im-examples" role="group" aria-label="Rewrite examples">
+            <div role="group" aria-labelledby="im-office">
+              <span id="im-office">Office</span>
+              <button data-update="office-R01" aria-pressed="true">Chair removed</button>
+              <button data-update="office-R04">Chair added</button>
+            </div>
+            <div role="group" aria-labelledby="im-gym">
+              <span id="im-gym">Gym</span>
+              <button data-update="gym-R01">Bench rotated</button>
+            </div>
+            <div role="group" aria-labelledby="im-reading">
+              <span id="im-reading">Reading nook</span>
+              <button data-update="reading-R02">Chair removed</button>
+              <button data-update="reading-R04">Cart added</button>
+              <button data-update="reading-R06">Cart moved</button>
+            </div>
+          </div>
+        </div>
+        <div class="im-panels">
+          <figure class="im-new">
+            <figcaption>New observation <span id="im-frame"></span></figcaption>
+            <div class="im-picture"><img id="im-condition" alt="Incoming RGB observation" /></div>
+            <div class="im-under" id="im-conditions" role="group" aria-label="Input frames for this rewrite"></div>
+          </figure>
+          <figure class="im-depth">
+            <figcaption>Predicted depth <span id="im-depth-id"></span></figcaption>
+            <div class="im-picture" id="im-reveal">
+              <img id="im-after" alt="Predicted depth after the rewrite" />
+              <img id="im-before" alt="Predicted depth before the rewrite" />
+              <span class="im-tag">Before</span><span class="im-tag im-right">After</span>
+              <span class="im-grip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg></span>
+              <input type="range" min="0" max="100" value="50" id="im-split" aria-label="Drag to compare predicted depth before and after rewriting" />
+            </div>
+            <div class="im-under im-scale">Near <i></i> Far</div>
+          </figure>
+          <figure class="im-change">
+            <figcaption>Depth change <span id="im-shift-id"></span></figcaption>
+            <div class="im-picture"><img id="im-delta" alt="Signed change in predicted depth" /></div>
+            <div class="im-under im-scale">Closer <i></i> Farther</div>
+          </figure>
+        </div>
+        <div class="im-selector">
+          <strong>Stored viewpoints</strong>
+          <span id="im-selection" aria-live="polite"></span>
+          <div class="im-arrows">
+            <button id="im-prev" aria-label="Previous stored viewpoint">←</button>
+            <button id="im-next" aria-label="Next stored viewpoint">→</button>
+          </div>
+        </div>
+        <div id="im-views" role="group" aria-label="Select an original camera viewpoint"></div>
+        <p class="fine im-help">
+          <span>Choose a stored viewpoint and drag the divider to compare its predicted depth before and after the rewrite.
+            <button id="im-info" aria-expanded="false" aria-controls="im-note">Depth scales</button>
+          </span>
+          <span id="im-source"></span>
+          <a id="im-link" href="#simulation" hidden>View in simulation ↑</a>
+        </p>
+        <p id="im-note" class="fine" hidden></p>
+      </section>
+      <section id="growth" class="part soft" aria-labelledby="growth-title">
+        <div class="line">
+          <h2 id="growth-title">How memory grows</h2>
+          <div class="switches" role="group" aria-label="Office memory comparison">
+            <button data-office="trace" aria-pressed="true">Keyframe history</button>
+            <button data-office="maps">Map snapshots</button>
+          </div>
+        </div>
+        <div id="history">
+          <p class="hg-lead">Drag across the plot to see which camera views each method retains.</p>
+          <div class="hg-layout">
+            <div class="hg-chart">
+              <div class="hg-summary">
+                <strong id="hg-input"></strong>
+                <span id="hg-count"></span>
+              </div>
+              <div id="hg-plot" role="group" aria-label="Number of retained views by input frame">
+                <svg id="hg-svg" aria-hidden="true"></svg>
+                <input id="hg-slider" type="range" min="1" max="3706" value="3706" aria-label="Office input frame count" />
+              </div>
+              <div id="hg-milestones" role="group" aria-label="Office history shortcuts">
+                <button data-at="134">First visit</button>
+                <button data-at="592">Five visits</button>
+                <button data-at="3706" aria-pressed="true">Full replay</button>
+              </div>
+            </div>
+            <div class="hg-wall">
+              <figure>
+                <figcaption>SLAM-Former <span id="hg-all"></span></figcaption>
+                <div class="hg-tiles" id="hg-former" aria-hidden="true"></div>
+              </figure>
+              <figure>
+                <figcaption>RewriteSLAM <span id="hg-kept"></span></figcaption>
+                <div class="hg-tiles" id="hg-ours" aria-hidden="true"></div>
+              </figure>
+            </div>
+          </div>
+          <p class="fine hg-caption">
+            <span>Each tile shows an original keyframe. Hover or tap to match it across methods.</span>
+            <span>11 source clips · 34 passes · 3,706 frames</span>
+          </p>
+        </div>
+        <div id="replay" hidden>
+          <p class="compare-text" id="snapshot-story" aria-live="polite"></p>
+          <div class="snapshots">
+            <figure>
+              <figcaption>SLAM-Former <span id="sf-count"></span></figcaption>
+              <div class="amount"><div></div></div>
+              <button><img alt="SLAM-Former office map" /></button>
+            </figure>
+            <figure>
+              <figcaption>RewriteSLAM <span id="rw-count"></span></figcaption>
+              <div class="amount"><div></div></div>
+              <button><img alt="RewriteSLAM office map" /></button>
+            </figure>
+          </div>
+          <div class="replay-controls">
+            <span>RGB frames seen</span>
+            <div id="snap-tabs" role="group" aria-label="Office replay at input frame count"></div>
+            <button id="run-replay">
+              <svg viewBox="0 0 24 24"><path d="m7 4 12 8-12 8Z" /></svg><span>Replay</span>
+            </button>
+          </div>
+        </div>
+        <p id="hg-note" class="fine" hidden>Five snapshots from the first 592 inputs. The two bars share a common scale. RewriteSLAM maps use offline RGB projection for display.</p>
+      </section>
+      <section id="method" class="part">
+        <h2>Method</h2>
+        <div class="concept">
+          <p class="lede">What would the camera see from an earlier viewpoint if it returned there today?</p>
+          <p>
+            <strong>Route observations.</strong> The frontend tracks the camera. The router adds keyframes
+            that extend coverage and buffers observations of familiar areas for rewriting.
+          </p>
+          <p>
+            <strong>Rewrite memory.</strong> A pose-conditioned transformer predicts how the stored features
+            should change from the new observations and relative camera poses.
+          </p>
+          <p>
+            <strong>Refresh the map.</strong> The frozen SLAM-Former backbone decodes the updated features
+            into geometry and poses, and refreshes the tracking cache.
+          </p>
+          <details>
+            <summary>How the rewriter learns</summary>
+            <p>
+              Paired images teach the rewriter to match current-scene features at historical viewpoints.
+              Fine-tuning adds geometric supervision, short sequences of rewrites and registered real
+              revisits. The image encoder and SLAM backbone stay frozen.
+            </p>
+          </details>
+        </div>
+        <figure class="pipeline">
+          <a href="assets/method.webp" target="_blank" rel="noopener"
+            ><img
+              class="method"
+              src="assets/method.webp"
+              loading="lazy"
+              width="2500"
+              height="1500"
+              alt="RewriteSLAM pipeline and pose-conditioned memory rewriter. Open the full diagram in a new tab."
+          /></a>
+          <figcaption>
+            <a href="assets/method.webp" target="_blank" rel="noopener"
+              ><svg viewBox="0 0 24 24">
+                <circle cx="10" cy="10" r="7" />
+                <path d="m16 16 5 5M7 10h6M10 7v6" /></svg
+              >Enlarge diagram</a
+            >
+          </figcaption>
+        </figure>
+      </section>
+      <section id="results" class="part soft">
+        <div class="line">
+          <h2>Reconstruction comparison</h2>
+        </div>
+        <div class="inspect-line">
+          <div class="switches" role="group" aria-label="Reconstruction examples">
+            <button data-case="chair" aria-pressed="true">Removal</button>
+            <button data-case="stool">Relocation</button>
+            <button data-case="kitchen">Addition &amp; relocation</button>
+          </div>
+          <div class="inspect-tools" role="group" aria-label="Linked detail scale">
+            <span>Linked detail</span>
+            <button data-zoom="1">Off</button><button data-zoom="2" aria-pressed="true">2×</button><button data-zoom="3">3×</button>
+          </div>
+        </div>
+        <div class="comparison">
+          <figure>
+            <figcaption>Initial scene</figcaption>
+            <button><img alt="Initial scene" /></button>
+          </figure>
+          <figure>
+            <figcaption>
+              <select aria-label="Comparison method" id="baseline">
+                <option value="vggt">VGGT-SLAM 2</option>
+                <option value="ttt">TTT3R</option>
+                <option value="control">NoRewrite + Router</option>
+              </select>
+            </figcaption>
+            <button><img alt="Comparison method" /></button>
+          </figure>
+          <figure>
+            <figcaption>RewriteSLAM</figcaption>
+            <button><img alt="RewriteSLAM" /></button>
+          </figure>
+          <figure>
+            <figcaption>Current scene</figcaption>
+            <button><img alt="Current scene" /></button>
+          </figure>
+        </div>
+        <div class="inspect-guide">
+          <span>Drag or tap a map to move all four boxes. Select a detail to open the full map.</span>
+          <button id="inspect-reset">Reset detail</button>
+        </div>
+        <dialog id="large" aria-label="Enlarged comparison">
+          <form method="dialog"><button aria-label="Close image">×</button></form>
+          <img alt="Comparison" />
+          <p></p>
+        </dialog>
+      </section>
+      <section id="numbers" class="part">
+        <div class="line">
+          <h2>Quantitative results</h2>
+          <div class="switches" role="group" aria-label="Evaluation task">
+            <button data-test="sparse">Sparse updates</button
+            ><button data-test="continuous" aria-pressed="true">Continuous mapping</button
+            ><button data-test="revisits">Real revisits</button>
+          </div>
+        </div>
+        <p id="finding" aria-live="polite"></p>
+        <label class="mobile-only metric">Compare by<select id="metric"></select></label>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Quantitative results">
+          <table>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="fine" id="definition"></p>
+      </section>
+      <section id="citation" class="part">
+        <div class="line">
+          <h2>BibTeX</h2>
+          <button class="copy" id="copy" aria-live="polite">Copy citation</button>
+        </div>
+        <pre><code>@misc{sun2026rewriteslam,
+  title = {{RewriteSLAM}: Rewriting Visual Memory for a Changing World},
+  author = {Chang Sun and Yijun Yuan and Zhijian Fang and Weibang Wang and
+            Weicheng Zheng and Junhao Huang and Minghui Qin and Yicheng Yao and Hang Zhao},
+  year = {2026},
+  eprint = {2612.34614},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.RO},
+  url = {https://arxiv.org/abs/2612.34614}
+}</code></pre>
+      </section>
+    </main>
+    <footer class="footer has-text-centered">
+      <p><a href="mailto:sc24@mails.tsinghua.edu.cn">Contact the authors</a> <span aria-hidden="true">·</span> <a href="#top">Back to top ↑</a></p>
+      <p>Page layout adapted from <a href="https://nerfies.github.io/">Nerfies</a> by Keunhong Park et al.
+        The adapted template is licensed under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,282 @@
+'use strict';
+(() => {
+  const film = document.getElementById('stream');
+  const player = document.getElementById('player');
+  const side = document.getElementById('side-views');
+  const byId = (id) => document.getElementById(id);
+  const seek = byId('seek');
+  const toggle = byId('toggle');
+  const chapters = [...player.querySelectorAll('[data-start]')];
+  const button = byId('cinema');
+  const duration = +seek.max;
+  // Source frame of each map release that included a rewrite. The movie keeps the original 30 fps.
+  const rewrites = [
+    3138, 3435, 3585, 3618, 3879, 4113, 4185, 4194, 4344, 4465, 4627, 4651, 5005, 5135, 5408,
+  ].map((n) => n / 30);
+  const areas = [
+    [0, 'Lounge'],
+    [546, 'Print area'],
+    [1287, 'Office aisle'],
+    [2226, 'Lab'],
+    [3054, 'Lounge'],
+    [3588, 'Print area'],
+    [4149, 'Office aisle'],
+    [4345, 'Lounge'],
+    [4573, 'Print area'],
+    [5039, 'Lounge'],
+  ];
+  const time = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s) % 60).padStart(2, '0');
+  const fs = () => document.fullscreenElement === player || film.webkitDisplayingFullscreen;
+  const rail = player.querySelector('.rail');
+  const timeDisplay = byId('elapsed');
+  const next = byId('next-rewrite');
+  const speed = byId('rate');
+  let auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let wasAutoPaused = false;
+  let scrub = false;
+  let wasPlaying = false;
+  let cue = -1;
+  let chapter = -1;
+  function reflect() {
+    player.classList.toggle('playing', !film.paused);
+    toggle.setAttribute('aria-label', film.paused ? 'Play film' : 'Pause film');
+    toggle.title = (film.paused ? 'Play' : 'Pause') + ' (Space)';
+  }
+  function update(t = film.currentTime) {
+    const percent = (100 * t) / duration + '%';
+    rail.style.setProperty('--progress', percent);
+    if (!scrub) seek.value = t;
+    const current = time(t);
+    if (current !== timeDisplay.textContent) {
+      timeDisplay.textContent = current;
+      seek.setAttribute('aria-valuetext', current + ' of ' + time(Math.round(duration)));
+    }
+    const i = chapters.filter((b) => +b.dataset.start <= t + 0.02).length - 1;
+    if (i !== chapter) {
+      chapters.forEach((b, k) => b.setAttribute('aria-current', String(i === k)));
+      chapter = i;
+    }
+    if (cue >= 0 && t >= rewrites[cue] + 0.12) cue = -1;
+  }
+  function play() {
+    film.play().catch(() => {
+      reflect();
+    });
+  }
+  function user() {
+    auto = false;
+    wasAutoPaused = false;
+  }
+  function flip() {
+    user();
+    if (film.paused) play();
+    else film.pause();
+  }
+  function jump(t) {
+    user();
+    film.currentTime = t;
+    update(t);
+    play();
+  }
+  function expand() {
+    if (document.fullscreenElement === player) document.exitFullscreen();
+    else if (player.requestFullscreen && document.fullscreenEnabled)
+      player.requestFullscreen().catch(() => {
+        film.webkitEnterFullscreen?.();
+      });
+    else film.webkitEnterFullscreen?.();
+  }
+  function marker(at, type) {
+    const node = document.createElement('i');
+    node.className = type;
+    node.style.left = (at * 100) / duration + '%';
+    rail.append(node);
+  }
+  for (const c of chapters) {
+    const at = +c.dataset.start;
+    if (at) marker(at, 'divider');
+    c.title = 'Play ' + c.textContent + ' from ' + time(Math.round(at));
+    c.onclick = () => {
+      cue = -1;
+      jump(at);
+    };
+  }
+  rewrites.forEach((t) => marker(t, 'dot'));
+  next.onclick = () => {
+    let i = rewrites.findIndex((t) => t > film.currentTime + 0.05);
+    if (cue >= 0) i = cue + 1;
+    if (i < 0 || i >= rewrites.length) i = 0;
+    cue = i;
+    jump(rewrites[i] - 1.5);
+  };
+  speed.onchange = () => {
+    film.playbackRate = Number(speed.value);
+  };
+  toggle.onclick = flip;
+  player.querySelector('.screen').onclick = flip;
+  button.onclick = expand;
+  if ((!player.requestFullscreen || !document.fullscreenEnabled) && !film.webkitEnterFullscreen)
+    button.hidden = true;
+  document.addEventListener('fullscreenchange', () => {
+    const text = fs() ? 'Exit fullscreen' : 'Fullscreen film';
+    button.title = text + ' (F)';
+    button.setAttribute('aria-label', text);
+    arrange();
+  });
+  const preview = byId('peek');
+  const caption = preview.querySelector('span');
+  const thumb = preview.querySelector('div');
+  let previousTile = -1;
+  let pressedX = 0,
+    dragging = false;
+  function sample(e) {
+    const box = rail.getBoundingClientRect();
+    const x = Math.min(box.width, Math.max(0, e.clientX - box.left));
+    const t = (x / box.width) * duration;
+    const k = rewrites.reduce((a, b) => (Math.abs(t - a) < Math.abs(t - b) ? a : b));
+    const hit = (Math.abs(t - k) * box.width) / duration < (e.pointerType === 'touch' ? 7 : 5);
+    const stamp = hit && !dragging ? k : t;
+    const tile =
+      hit && !dragging
+        ? Math.ceil(duration) + rewrites.indexOf(k)
+        : Math.min(Math.floor(stamp), Math.ceil(duration) - 1);
+    const area = areas.filter(([frame]) => frame <= stamp * 30).at(-1)[1];
+    preview.hidden = false;
+    const edge = preview.offsetWidth / 2;
+    preview.style.left = Math.min(box.width - edge, Math.max(edge, x)) + rail.offsetLeft + 'px';
+    preview.classList.toggle('hit', hit && !dragging);
+    const hint = (hit && !dragging ? 'Rewrite' : area) + ' · ' + time(stamp);
+    if (previousTile !== tile || caption.textContent !== hint) {
+      previousTile = tile;
+      thumb.style.backgroundPosition =
+        ((tile % 14) * 100) / 13 + '% ' + (Math.floor(tile / 14) * 100) / 14 + '%';
+      caption.textContent = hint;
+    }
+    return hit ? k : null;
+  }
+  seek.onpointermove = (e) => {
+    if (scrub && Math.abs(pressedX - e.clientX) > 4) dragging = true;
+    if (e.pointerType === 'mouse' || scrub) sample(e);
+  };
+  seek.onpointerleave = () => {
+    preview.hidden = true;
+  };
+  seek.onpointerdown = (e) => {
+    user();
+    scrub = true;
+    cue = -1;
+    dragging = false;
+    pressedX = e.clientX;
+    sample(e);
+    wasPlaying = !film.paused;
+    if (wasPlaying) film.pause();
+    if (film.readyState === 0) film.preload = 'auto';
+  };
+  function finishScrub(e) {
+    if (!scrub) return;
+    const hit = !dragging && e.type === 'pointerup' && e.target === seek ? sample(e) : null;
+    scrub = false;
+    dragging = false;
+    preview.hidden = true;
+    if (hit !== null) {
+      cue = rewrites.indexOf(hit);
+      jump(hit - 1.5);
+    } else if (wasPlaying) play();
+  }
+  window.addEventListener('pointerup', finishScrub);
+  window.addEventListener('pointercancel', finishScrub);
+  seek.oninput = () => {
+    user();
+    cue = -1;
+    film.currentTime = +seek.value;
+    update(+seek.value);
+  };
+  player.addEventListener('keydown', (e) => {
+    if (e.target === speed || e.target === seek || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      cue = -1;
+      user();
+      film.currentTime = Math.max(
+        0,
+        Math.min(duration - 0.05, film.currentTime + (e.key === 'ArrowRight' ? 5 : -5)),
+      );
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      expand();
+    } else if (e.key === 'k' || e.key === 'K') {
+      e.preventDefault();
+      flip();
+    }
+  });
+  // On phones, rearrange the two inset views below the main camera.
+  // They use the same decoded frame as the main view, never a second player.
+  const narrow = matchMedia('(max-width: 660px)');
+  const context = side.getContext('2d', { alpha: false });
+  let stacked = false;
+  const poster = new Image();
+  function drawSides() {
+    if (!stacked) return;
+    const f = film.readyState >= 2 ? film : poster;
+    if (f === poster && !poster.naturalWidth) return;
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, side.width, side.height);
+    context.drawImage(f, 1224, 0, 696, 392, 0, 0, 696, 392);
+    context.drawImage(f, 1224, 400, 696, 392, 704, 0, 696, 392);
+  }
+  function arrange() {
+    stacked = Boolean(narrow.matches && context && !fs());
+    player.classList.toggle('stacked', stacked);
+    drawSides();
+  }
+  poster.onload = arrange;
+  poster.src = film.poster;
+  narrow.addEventListener('change', arrange);
+  const frames = Boolean(film.requestVideoFrameCallback);
+  function paint(_, meta) {
+    drawSides();
+    update(meta.mediaTime);
+    film.requestVideoFrameCallback(paint);
+  }
+  if (frames) film.requestVideoFrameCallback(paint);
+  film.addEventListener('timeupdate', () => {
+    if (!frames || film.paused) {
+      drawSides();
+      update();
+    }
+  });
+  film.addEventListener('seeked', () => {
+    drawSides();
+    update();
+  });
+  film.addEventListener('pause', reflect);
+  film.addEventListener('play', reflect);
+  let inView = false;
+  function visibility() {
+    if (fs() || document.pictureInPictureElement === film) return;
+    if (!inView || document.hidden) {
+      if (!film.paused) {
+        wasAutoPaused = true;
+        film.pause();
+      }
+    } else if (auto || wasAutoPaused) {
+      auto = false;
+      wasAutoPaused = false;
+      play();
+    }
+  }
+  document.addEventListener('visibilitychange', visibility);
+  new IntersectionObserver(
+    ([entry]) => {
+      // Resume automatic playback only if the visitor had not paused.
+      inView = entry.intersectionRatio > (inView ? 0.04 : 0.35);
+      visibility();
+    },
+    { threshold: [0, 0.04, 0.36] },
+  ).observe(film);
+  film.controls = false;
+  player.querySelector('.player-controls').hidden = false;
+  arrange();
+  reflect();
+  update();
+})();

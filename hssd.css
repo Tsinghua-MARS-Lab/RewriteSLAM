@@ -1,0 +1,873 @@
+#simulation {
+  --coal: #142b34;
+  --a: #006b5f;
+  --ash: #546872;
+  --line: #dce5e5;
+  --mist: #edf6f4;
+  --amber: #e36c36;
+  min-width: 0;
+  color: var(--coal);
+  line-height: 1.4;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+#simulation [hidden] {
+  display: none !important;
+}
+#simulation :where(button, a, select, input) {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+#simulation :where(button, a, select) {
+  font: inherit;
+  color: inherit;
+  line-height: inherit;
+}
+#simulation button {
+  padding: 0;
+  background: none;
+  border: none;
+}
+#simulation :where(button, input, select, a, summary):focus-visible {
+  outline: 3px solid #bc5517;
+  outline-offset: -3px;
+}
+#simulation h3 {
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 670;
+  margin: 0;
+  text-align: left;
+  letter-spacing: -0.02em;
+  color: var(--coal);
+}
+#simulation a {
+  color: var(--a);
+  text-decoration: none;
+  font-weight: 600;
+}
+#simulation a:hover {
+  text-decoration: underline;
+}
+#simulation img {
+  display: block;
+  margin: 0;
+}
+#simulation .sim-scenes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  border-bottom: 1px solid var(--line);
+  margin: 0 0 13px;
+}
+#simulation .sim-scenes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: left;
+  padding: 5px 0 11px;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+  color: var(--ash);
+}
+#simulation .sim-scenes img {
+  width: clamp(39px, 4vw, 58px);
+  height: 36px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+#simulation .sim-scenes button:hover,
+#simulation .sim-scenes [aria-pressed='true'] {
+  color: var(--a);
+}
+#simulation .sim-scenes [aria-pressed='true'] {
+  border-color: var(--a);
+  font-weight: 730;
+}
+.rg-main {
+  display: grid;
+  gap: clamp(16px, 2vw, 30px);
+  grid-template-columns: minmax(0, 1fr) clamp(222px, 22.5%, 266px);
+}
+.rg-bench,
+.rg-side,
+.rg-strip > * {
+  min-width: 0;
+}
+.rg-strip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 35px;
+}
+#simulation .rg-strip h3 {
+  font-size: 12px;
+  width: 97px;
+  flex-shrink: 0;
+}
+.rg-strip small {
+  display: block;
+  font-size: 11px;
+  font-weight: 510;
+  color: var(--ash);
+  margin-top: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.rg-rewrites,
+.rg-film {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+  scrollbar-color: #b7cfcb transparent;
+}
+#simulation .rg-rewrites button {
+  flex: 1 0 38px;
+  max-width: 72px;
+  position: relative;
+  border-radius: 5px;
+  background: #f0f4f4;
+  color: #344c55;
+  font-size: 12px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  line-height: 29px;
+}
+#simulation .rg-rewrites button:hover,
+#simulation .rg-compare button:hover {
+  background: #dbedea;
+  color: var(--a);
+}
+#simulation .rg-rewrites button[aria-pressed='true'],
+#simulation .rg-compare [aria-pressed='true'] {
+  color: white;
+  background: var(--a);
+}
+.rg-observations {
+  margin: 5px 0 10px;
+  min-height: 56px;
+}
+#simulation .rg-film button {
+  flex: 1 0 46px;
+  max-width: 76px;
+  position: relative;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#simulation .rg-film img {
+  width: 100%;
+  aspect-ratio: 518/392;
+  object-fit: cover;
+}
+#simulation .rg-film span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  color: white;
+  font:
+    600 10px/1.2 'Noto Sans',
+    Arial,
+    sans-serif;
+  letter-spacing: 0.01em;
+  background: linear-gradient(transparent, rgba(4, 17, 24, 0.84));
+  padding: 6px 0 2px;
+  font-variant-numeric: tabular-nums;
+}
+#simulation .rg-film button[aria-pressed='true']::after,
+#simulation .rg-film button:hover::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  border: 2px solid #f6a65f;
+  border-radius: 4px;
+}
+#sim-player {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  box-shadow: 0 0 0 1px var(--line);
+  border-radius: 8px;
+}
+#sim-player:fullscreen {
+  background: #0e1b22;
+  justify-content: center;
+}
+#sim-player:fullscreen .rg-screen {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+#sim-player:fullscreen #sim-video {
+  position: absolute;
+  inset: 0;
+  max-height: 100%;
+  background: #0e1b22;
+}
+#sim-player:focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 1px;
+}
+.rg-screen {
+  position: relative;
+}
+#sim-video {
+  display: block;
+  aspect-ratio: 16/9;
+  object-fit: contain;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+  border: none;
+  background: #f6f8f8;
+  cursor: pointer;
+}
+#simulation .rg-playBig {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 56px;
+  width: 56px;
+  background: #092832e8;
+  color: white;
+  border-radius: 50%;
+  box-shadow: 0 2px 18px #1733392a;
+}
+#simulation .rg-playBig:hover {
+  background: var(--a);
+}
+.rg-playBig svg {
+  width: 25px;
+}
+.rg-controls {
+  display: flex;
+  align-items: center;
+  padding: 0 9px;
+  gap: 9px;
+  border-top: 1px solid var(--line);
+  height: 40px;
+  background: #f8fafa;
+  flex-shrink: 0;
+  font:
+    550 12px/1 'Noto Sans',
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#simulation .rg-controls button {
+  height: 32px;
+  width: 30px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+}
+#simulation .rg-controls button:hover {
+  background: #e4efee;
+}
+.rg-controls svg {
+  width: 19px;
+  height: 19px;
+}
+.rg-controls .rg-pause,
+.rg-controls[data-on='true'] .rg-play {
+  display: none;
+}
+.rg-controls[data-on='true'] .rg-pause {
+  display: inline;
+}
+.rg-controls select {
+  border: 0;
+  width: 54px;
+  background: transparent;
+  height: 32px;
+}
+.rg-scrub {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 42px;
+  position: relative;
+  margin: 0 3px;
+}
+#sim-seek {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  height: 24px;
+  display: block;
+  background: linear-gradient(to right, var(--a) var(--done, 0%), #cedada var(--done, 0%)) left center/100%
+    4px no-repeat;
+  accent-color: var(--a);
+  border: 0;
+}
+#sim-seek::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--a);
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  border: 1px solid white;
+}
+#sim-seek::-moz-range-thumb {
+  background: var(--a);
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  border: 1px solid white;
+}
+.rg-ticks {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 6px;
+}
+.rg-ticks i {
+  position: absolute;
+  top: 16px;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+.rg-inspect,
+.rg-sidehead,
+.rg-links,
+.rg-heading,
+.rg-compare {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rg-inspect {
+  min-height: 43px;
+  font-size: 12px;
+  font-weight: 540;
+  color: var(--ash);
+  gap: 3px;
+}
+.rg-now,
+#rg-focus {
+  font-variant-numeric: tabular-nums;
+}
+.rg-compare {
+  flex-shrink: 0;
+  gap: 3px;
+}
+#rg-focus {
+  margin-right: 6px;
+  color: var(--a);
+  font-weight: 680;
+}
+#simulation .rg-compare button {
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 590;
+  background: #eff4f4;
+  border-radius: 5px;
+}
+.rg-side {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--line);
+  padding-left: clamp(12px, 1.4vw, 21px);
+}
+.rg-sidehead {
+  height: 35px;
+  flex-shrink: 0;
+  color: var(--ash);
+  font-size: 12px;
+  font-weight: 500;
+}
+.sim-layouts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  justify-content: flex-start;
+  margin: 5px 0 10px;
+}
+#simulation .sim-layouts button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  width: 100%;
+  text-align: left;
+  padding: 9px 6px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  min-height: 74px;
+  max-height: 105px;
+  flex: 1;
+}
+#simulation .sim-layouts button[aria-current='true'] {
+  background: var(--mist);
+  border-color: #b6dcd5;
+}
+#simulation .sim-layouts button:hover {
+  background: #f2f6f6;
+}
+#simulation .sim-layouts img {
+  width: 36%;
+  border-radius: 4px;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+}
+.rg-visitLabel {
+  font-size: 12px;
+  line-height: 1.32;
+  color: var(--ash);
+}
+.rg-visitLabel strong {
+  display: block;
+  font-size: 13px;
+  color: var(--coal);
+  font-weight: 680;
+  margin-bottom: 4px;
+}
+.sim-layouts button[aria-current='true'] strong {
+  color: var(--a);
+}
+.rg-links {
+  border-top: 1px solid var(--line);
+  gap: 12px;
+  min-height: 43px;
+  font-size: 12px;
+}
+#simulation .rg-tip {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ash);
+  text-align: left;
+  margin: 4px 0 20px;
+  max-width: none;
+}
+.rg-board {
+  border-top: 1px solid var(--line);
+  padding: 18px 0 20px;
+}
+.rg-heading {
+  font-size: 12px;
+  margin: 0 0 12px;
+}
+#simulation .rg-heading h3 {
+  font-size: 17px;
+}
+.rg-pairs {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(var(--nv), minmax(0, 1fr));
+}
+#simulation .rg-pairs button {
+  font-size: 12px;
+  font-weight: 620;
+  text-align: left;
+  border-radius: 5px;
+  overflow: hidden;
+  align-self: start;
+}
+#simulation .rg-pairs img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 3px;
+  background: #f3f6f6;
+}
+.rg-pairs button span {
+  display: block;
+  color: var(--ash);
+  padding: 3px 0;
+}
+.rg-pairs button:hover span,
+.rg-pairs [aria-current='true'] span {
+  color: var(--a);
+}
+#simulation details {
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+#simulation summary {
+  font-size: 14px;
+  padding: 12px 0;
+  font-weight: 620;
+  cursor: pointer;
+}
+#simulation details p {
+  font-size: 14px;
+  color: var(--ash);
+  line-height: 1.6;
+  margin: 0 0 12px;
+  max-width: 960px;
+}
+#rg-depthLinks {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+#simulation #rg-depthLinks a {
+  padding: 6px 10px;
+  background: var(--mist);
+  font-size: 12px;
+  border-radius: 5px;
+}
+#rg-preview {
+  position: fixed;
+  z-index: 1500;
+  pointer-events: none;
+  box-shadow: 0 8px 25px #12232938;
+  border-radius: 7px;
+  background: white;
+  width: 238px;
+  overflow: hidden;
+  border: 3px solid white;
+}
+#rg-preview img {
+  width: 100%;
+  aspect-ratio: 518/392;
+}
+#rg-preview span {
+  display: block;
+  text-align: center;
+  font-weight: 570;
+  font-size: 12px;
+  padding: 5px;
+}
+@media (max-width: 1030px) {
+  #simulation .sim-scenes button {
+    flex-direction: column;
+    font-size: 12px;
+    gap: 5px;
+  }
+  #simulation .sim-scenes img {
+    width: 100%;
+    height: clamp(42px, 6vw, 70px);
+  }
+  .rg-main {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) 202px;
+  }
+  #simulation .sim-layouts button {
+    min-height: 67px;
+    gap: 7px;
+    padding: 5px;
+  }
+  .rg-visitLabel,
+  .rg-sidehead {
+    font-size: 11px;
+  }
+  #simulation .rg-strip h3 {
+    width: 85px;
+    font-size: 11.5px;
+  }
+  .rg-rewrites,
+  .rg-film {
+    gap: 4px;
+  }
+  #simulation .rg-rewrites button {
+    min-width: 34px;
+    flex-basis: 34px;
+  }
+  .rg-side {
+    padding-left: 12px;
+  }
+}
+@media (max-width: 850px) {
+  .rg-main {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .rg-side {
+    padding: 0;
+    border: 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .sim-layouts {
+    grid-row: 2;
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(var(--nv), minmax(0, 1fr));
+    margin: 2px 0 8px;
+  }
+  #simulation .sim-layouts button {
+    display: block;
+    min-height: 0;
+    max-height: none;
+    padding: 5px;
+    height: 100%;
+    align-self: start;
+    text-align: center;
+  }
+  #simulation .sim-layouts img {
+    width: 100%;
+    aspect-ratio: 1.65;
+    object-fit: cover;
+  }
+  .rg-links {
+    grid-row: 1;
+    grid-column: 2;
+    border: none;
+    min-height: 28px;
+  }
+  .rg-sidehead {
+    justify-content: flex-start;
+    gap: 14px;
+  }
+  .rg-visitLabel strong {
+    font-size: 12px;
+    margin: 5px 0 2px;
+  }
+  .rg-visitLabel {
+    display: block;
+    min-height: 52px;
+  }
+}
+@media (max-width: 600px) {
+  #simulation .sim-scenes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px 8px;
+    margin-bottom: 7px;
+  }
+  #simulation .sim-scenes button {
+    font-size: 11px;
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 4px 0;
+    text-align: left;
+    border-width: 2px;
+  }
+  #simulation .sim-scenes img {
+    width: 37px;
+    height: 31px;
+    flex-shrink: 0;
+  }
+  #simulation .rg-strip {
+    display: block;
+    margin: 0 0 6px;
+  }
+  #simulation .rg-strip h3 {
+    width: auto;
+    margin: 7px 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .rg-strip small {
+    margin: 0;
+  }
+  #simulation .rg-rewrites {
+    gap: 3px;
+  }
+  #simulation .rg-rewrites button {
+    min-width: 30px;
+    flex-basis: 30px;
+    font-size: 10px;
+  }
+  #simulation .rg-film button {
+    flex-basis: 40px;
+    max-width: 66px;
+  }
+  #simulation .rg-film span {
+    font-size: 9px;
+  }
+  .rg-observations {
+    min-height: 66px;
+  }
+  .rg-inspect {
+    font-size: 11px;
+    min-height: 38px;
+  }
+  #simulation .rg-compare button {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+  #rg-focus {
+    margin-right: 2px;
+  }
+  .rg-controls {
+    gap: 5px;
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  .rg-controls select {
+    width: 47px;
+  }
+  #simulation .rg-controls button {
+    width: 28px;
+  }
+  #simulation .rg-playBig {
+    width: 42px;
+    height: 42px;
+  }
+  .sim-layouts {
+    display: flex;
+    overflow-x: auto;
+    flex-direction: row;
+    gap: 5px;
+    scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+  }
+  #simulation .sim-layouts button {
+    flex: 1 0 103px;
+    scroll-snap-align: start;
+  }
+  #simulation .sim-layouts img {
+    aspect-ratio: 1.55;
+  }
+  .rg-visitLabel {
+    font-size: 10px;
+    min-height: 49px;
+  }
+  .rg-visitLabel strong {
+    font-size: 11px;
+  }
+  .rg-pairs {
+    overflow-x: auto;
+    grid-template-columns: repeat(var(--nv), minmax(155px, 1fr));
+  }
+  #simulation .rg-tip {
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+  #simulation .rg-heading h3 {
+    font-size: 15px;
+  }
+  .rg-depth summary {
+    line-height: 1.4;
+  }
+}
+@media (max-width: 600px) {
+  #simulation .rg-rewrites {
+    flex-wrap: wrap;
+  }
+  #simulation .rg-rewrites button {
+    min-width: 29px;
+    flex-basis: 30px;
+  }
+  #simulation .rg-rewrites[data-many='true'] button {
+    flex: 1 0 calc(12.5% - 4px);
+    max-width: calc(14% - 2px);
+  }
+  #simulation .rg-film button {
+    flex-basis: 30px;
+    min-width: 27px;
+  }
+  #simulation .rg-film {
+    gap: 3px;
+    min-height: 45px;
+  }
+  #simulation .rg-film img {
+    min-height: 38px;
+  }
+  #simulation .rg-film span {
+    font-size: 8px;
+  }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  #simulation .rg-rewrites button {
+    font-size: 11px;
+    min-width: 29px;
+    flex-basis: 29px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #simulation * {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}
+/* On narrow screens keep every chapter reachable without horizontal panning. */
+@media (max-width: 600px) {
+  #simulation .sim-layouts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    overflow: visible;
+  }
+  #simulation .sim-layouts button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    text-align: left;
+    min-height: 59px;
+    max-height: 85px;
+    height: auto;
+    align-self: stretch;
+  }
+  #simulation .sim-layouts img {
+    flex: 0 0 34%;
+    width: 34%;
+    aspect-ratio: 4/3;
+  }
+  #simulation .rg-visitLabel {
+    min-height: 0;
+    line-height: 1.25;
+    font-size: 10px;
+  }
+  #simulation .rg-visitLabel strong {
+    font-size: 11px;
+    margin: 0 0 3px;
+  }
+  #simulation .rg-film {
+    min-height: 49px;
+  }
+  #simulation .rg-film button {
+    max-width: 64px;
+  }
+  #simulation .rg-film img {
+    height: auto;
+    min-height: 30px;
+    object-fit: cover;
+  }
+  #simulation .rg-film span {
+    padding-top: 4px;
+    background: linear-gradient(transparent, #102329dd);
+  }
+}
+@media (max-width: 359px) {
+  #simulation .sim-scenes img {
+    width: 29px;
+    height: 31px;
+  }
+  #simulation .sim-scenes button {
+    font-size: 10px;
+  }
+  #simulation .rg-film button {
+    min-width: 26px;
+    flex-basis: 26px;
+  }
+  #simulation .rg-film span {
+    font-size: 7px;
+  }
+}
+#simulation .rg-figure-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+@media (max-width: 420px) {
+  #simulation .rg-figure-links {
+    gap: 8px;
+    font-size: 11px;
+  }
+  #simulation .rg-heading h3 {
+    font-size: 13px;
+  }
+}
