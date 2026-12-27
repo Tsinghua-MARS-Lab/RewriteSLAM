@@ -9,13 +9,13 @@
       content="Watch RewriteSLAM update its map across repeat visits to a real office and six simulated rooms."
     />
     <link rel="canonical" href="https://tsinghua-mars-lab.github.io/RewriteSLAM/">
-    <link rel="preload" href="assets/video/stream.webp" as="image" type="image/webp">
+    <link rel="preload" href="assets/video/stream.webp?v=1225-cap5" as="image" type="image/webp">
     <link rel="icon" href="data:,">
     <meta property="og:type" content="website">
     <meta property="og:title" content="RewriteSLAM: Rewriting Visual Memory for a Changing World">
     <meta property="og:description" content="Watch RewriteSLAM update its map across repeat visits to a real office and six simulated rooms.">
     <meta property="og:url" content="https://tsinghua-mars-lab.github.io/RewriteSLAM/">
-    <meta property="og:image" content="https://tsinghua-mars-lab.github.io/RewriteSLAM/assets/video/stream.webp">
+    <meta property="og:image" content="https://tsinghua-mars-lab.github.io/RewriteSLAM/assets/video/stream.webp?v=1225-cap5">
     <meta property="og:image:width" content="1920">
     <meta property="og:image:height" content="792">
     <meta property="og:image:alt" content="RewriteSLAM tracking the camera and reconstructing an office from RGB observations.">
@@ -32,14 +32,14 @@
     <meta name="citation_author" content="Hang Zhao">
     <meta name="citation_arxiv_id" content="2612.34614">
     <link rel="stylesheet" href="static/css/bulma.min.css">
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=1225-cap5" />
     <link rel="stylesheet" href="hssd.css" />
     <link rel="stylesheet" href="insights.css" />
     <link rel="stylesheet" href="static/css/index.css" />
     <script defer src="hssd-data.js"></script>
     <script defer src="hssd.js"></script>
     <script defer src="app.js"></script>
-    <script defer src="stream.js"></script>
+    <script defer src="stream.js?v=1225-cap5"></script>
     <script defer src="assets/insight/traces.js"></script>
     <script defer src="results.js"></script>
     <script defer src="insights.js"></script>
@@ -100,7 +100,7 @@
     </header>
     <main>
       <section id="demo" class="hero teaser" aria-label="Streaming reconstruction and camera tracking">
-        <div id="player" role="group" aria-label="Office tour and three revisits">
+        <div id="player" role="group" aria-label="Office tour and five revisits">
           <div class="screen">
             <video
               id="stream"
@@ -109,13 +109,13 @@
               loop
               muted
               preload="none"
-              poster="assets/video/stream.webp"
+              poster="assets/video/stream.webp?v=1225-cap5"
               width="1920"
               height="792"
-              aria-label="Office camera tracking, RGB input and the full map across four visits"
-              src="assets/video/stream.mp4"
+              aria-label="Office camera tracking, RGB input and the full map across six visits"
+              src="assets/video/stream.mp4?v=1225-cap5"
             ></video>
-            <canvas id="side-views" width="1400" height="392" aria-hidden="true"></canvas>
+            <canvas id="side-views" width="1390" height="448" aria-hidden="true"></canvas>
           </div>
           <div class="player-controls" hidden>
             <div id="track">
@@ -127,12 +127,12 @@
               <input
                 type="range"
                 min="0"
-                max="181.933333"
+                max="182.96666667"
                 value="0"
                 step="0.01"
                 id="seek"
                 aria-label="Video position"
-                aria-valuetext="0:00 of 3:02"
+                aria-valuetext="0:00 of 3:03"
               />
             </div>
             <div class="controls-row">
@@ -141,13 +141,15 @@
                   <svg class="play" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z" /></svg>
                   <svg class="pause" viewBox="0 0 24 24"><path d="M6 5h3v14H6zM15 5h3v14h-3z" /></svg>
                 </button>
-                <span class="counter"><span id="elapsed">0:00</span> / 3:02</span>
+                <span class="counter"><span id="elapsed">0:00</span> / 3:03</span>
               </div>
               <div class="scene-jumps" role="group" aria-label="Film chapters">
                 <button data-start="0" aria-current="true">First pass</button>
-                <button data-start="101.8">Revisit 1</button>
-                <button data-start="144.833333">Revisit 2</button>
-                <button data-start="167.966667">Revisit 3</button>
+                <button data-start="87.83333333">Revisit 1</button>
+                <button data-start="117.7">Revisit 2</button>
+                <button data-start="137.1">Revisit 3</button>
+                <button data-start="151.16666667">Revisit 4</button>
+                <button data-start="169.66666667">Revisit 5</button>
               </div>
               <div class="film-actions">
                 <button id="next-rewrite" title="Play from just before the next memory rewrite">
@@ -161,7 +163,7 @@
                 </select>
                 <a
                   class="save-film"
-                  href="assets/video/stream.mp4"
+                  href="assets/video/stream.mp4?v=1225-cap5"
                   download="RewriteSLAM-Office-Tour.mp4"
                   aria-label="Download full film"
                   title="Download full film"

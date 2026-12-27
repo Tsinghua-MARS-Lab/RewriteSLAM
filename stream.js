@@ -9,21 +9,23 @@
   const chapters = [...player.querySelectorAll('[data-start]')];
   const button = byId('cinema');
   const duration = +seek.max;
-  // Source frame of each map release that included a rewrite. The movie keeps the original 30 fps.
+  // At 30 fps, the last two rewrites share one release and one seek point.
   const rewrites = [
-    3138, 3435, 3585, 3618, 3879, 4113, 4185, 4194, 4344, 4465, 4627, 4651, 5005, 5135, 5408,
+    2788, 2845, 2956, 3097, 3184, 3187, 3406, 3529, 3612, 3729, 3828, 3978,
+    4041, 4110, 4284, 4533, 4592, 4802, 4850, 4973, 5087, 5285, 5408, 5486,
   ].map((n) => n / 30);
   const areas = [
     [0, 'Lounge'],
-    [546, 'Print area'],
-    [1287, 'Office aisle'],
-    [2226, 'Lab'],
-    [3054, 'Lounge'],
-    [3588, 'Print area'],
-    [4149, 'Office aisle'],
-    [4345, 'Lounge'],
-    [4573, 'Print area'],
-    [5039, 'Lounge'],
+    [723, 'Print area'],
+    [1308, 'Office aisle'],
+    [2133, 'Lab'],
+    [2635, 'Lounge'],
+    [3127, 'Print area'],
+    [3531, 'Office aisle'],
+    [4113, 'Lounge'],
+    [4535, 'Lounge'],
+    [5090, 'Office aisle'],
+    [5429, 'Lab'],
   ];
   const time = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s) % 60).padStart(2, '0');
   const fs = () => document.fullscreenElement === player || film.webkitDisplayingFullscreen;
@@ -221,8 +223,8 @@
     if (f === poster && !poster.naturalWidth) return;
     context.fillStyle = '#fff';
     context.fillRect(0, 0, side.width, side.height);
-    context.drawImage(f, 1224, 0, 696, 392, 0, 0, 696, 392);
-    context.drawImage(f, 1224, 400, 696, 392, 704, 0, 696, 392);
+    context.drawImage(f, 1328, 0, 592, 448, 0, 0, 592, 448);
+    context.drawImage(f, 1328, 456, 592, 336, 600, 0, 790, 448);
   }
   function arrange() {
     stacked = Boolean(narrow.matches && context && !fs());

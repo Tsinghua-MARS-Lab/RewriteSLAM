@@ -713,14 +713,14 @@ th {
 #player.stacked #stream {
   object-fit: cover;
   object-position: left top;
-  aspect-ratio: 1216/792;
+  aspect-ratio: 1320/792;
 }
 #player.stacked #side-views {
   display: block;
   width: 100%;
   height: auto;
   border-top: 3px solid white;
-  aspect-ratio: 1400/392;
+  aspect-ratio: 1390/448;
 }
 .player-controls {
   padding: 0 16px 10px;
@@ -852,7 +852,7 @@ th {
   color: #445861;
 }
 #player .scene-jumps button {
-  padding-inline: 14px;
+  padding-inline: 9px;
 }
 #player .scene-jumps [aria-current='true'] {
   background: #def2ef;
@@ -942,8 +942,6 @@ th {
   #player :is(button, a) {
     padding-inline: 6px;
   }
-}
-@media (max-width: 840px) {
   .controls-row {
     flex-wrap: wrap;
     gap: 5px;
@@ -1008,6 +1006,12 @@ th {
     width: 17px;
   }
 }
+@media (max-width: 540px) {
+  .scene-jumps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
 @media (max-width: 420px) {
   .controls-row {
     font-size: 12px;
@@ -1061,7 +1065,7 @@ th {
 #peek div {
   width: 100%;
   aspect-ratio: 272 / 160;
-  background-image: url(assets/video/stream-preview.webp);
+  background-image: url(assets/video/stream-preview.webp?v=1225-cap5);
   background-size: 1400% 1500%;
   background-repeat: no-repeat;
 }
