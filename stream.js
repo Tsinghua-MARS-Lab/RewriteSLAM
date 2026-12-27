@@ -28,6 +28,8 @@
     [5429, 'Lab'],
   ];
   const time = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s) % 60).padStart(2, '0');
+  // Keep the full rewrite order for previews and manual seeks. The film numbers start at 1.
+  const highlights = [1, 2, 9, 10, 15, 17, 19, 20, 22].map((n) => n - 1);
   const fs = () => document.fullscreenElement === player || film.webkitDisplayingFullscreen;
   const rail = player.querySelector('.rail');
   const timeDisplay = byId('elapsed');
@@ -103,11 +105,11 @@
       jump(at);
     };
   }
-  rewrites.forEach((t) => marker(t, 'dot'));
+  rewrites.forEach((t, i) => marker(t, highlights.includes(i) ? 'dot' : 'dot minor'));
   next.onclick = () => {
-    let i = rewrites.findIndex((t) => t > film.currentTime + 0.05);
-    if (cue >= 0) i = cue + 1;
-    if (i < 0 || i >= rewrites.length) i = 0;
+    // Repeated clicks during the lead-in should advance past the selected rewrite.
+    const after = cue >= 0 ? rewrites[cue] : film.currentTime + 0.05;
+    const i = highlights.find((index) => rewrites[index] > after) ?? highlights[0];
     cue = i;
     jump(rewrites[i] - 1.5);
   };

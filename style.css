@@ -770,6 +770,9 @@ th {
   border-radius: 100%;
   box-shadow: 0 0 0 1px white;
 }
+.rail .dot.minor {
+  transform: translate(-50%, -50%) scale(0.625);
+}
 #seek::-webkit-slider-runnable-track {
   background: transparent;
 }
